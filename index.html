@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Demolición Muñeco 3D</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta property="og:title" content="Demolición Muñeco 3D">
+<meta property="og:image" content="logo.png">
+<meta name="claude:search" content="Juego 3D de física y caos: con una gomera lanzás muñecos de trapo y bombas contra torres con TNT para reventar gelatinas, nivel tras nivel. Se juega arrastrando con mouse o dedo, o con teclado.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff;font-family:system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+canvas{display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:12px;pointer-events:none;font-weight:800;text-shadow:0 2px 4px #000a}
+#aviso{position:fixed;bottom:14px;left:12px;right:12px;text-align:center;font-weight:800;text-shadow:0 2px 4px #000c;pointer-events:none}
+#grito{position:fixed;top:22%;left:0;right:0;text-align:center;font-size:clamp(2rem,10vw,5rem);font-weight:900;color:#ffd23f;text-shadow:0 4px 0 #b3361b,0 6px 14px #0008;pointer-events:none}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center;background:#14233fcc;overflow:auto}
+#menu[hidden]{display:none}
+h1{margin:0;font-size:clamp(1.9rem,8vw,3.8rem);color:#ffd23f}
+p{margin:0;max-width:32rem;line-height:1.5}
+button{font:800 1.15rem system-ui;border:0;border-radius:14px;padding:14px 30px;background:#ffd23f;color:#14233f;cursor:pointer}
+</style>
+<div id="hud"><span id="izq"></span><span id="der"></span></div>
+<div id="grito"></div>
+<div id="aviso"></div>
+<div id="menu">
+  <div id="logo" style="width:min(88vw,44vh,460px);min-width:220px;flex:none"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 800 628" role="img" aria-label="Demolición Muñeco 3D"><polygon points="730,235 609,272 692,345 561,338 587,431 476,380 440,471 374,389 283,457 278,362 153,393 210,307 80,292 185,235 80,178 210,163 153,77 278,108 283,13 374,81 440,-1 476,90 587,39 561,132 692,125 609,198" fill="#ff7b1c" stroke="#14233f" stroke-width="6" stroke-linejoin="round"/><polygon points="635,235 554,267 598,326 505,322 498,389 423,349 367,402 334,340 246,363 265,297 175,283 240,235 175,187 265,173 246,107 334,130 367,68 423,121 498,81 505,148 598,144 554,203" fill="#ffd23f" stroke="#14233f" stroke-width="6" stroke-linejoin="round"/><g transform="translate(85 215) rotate(-22)" stroke="#14233f" stroke-width="5" stroke-linejoin="round"><path d="M0 0h52v52h-52z" fill="#d9534f"/><path d="M0 0l14 -14h52l-14 14z" fill="#ef8481"/><path d="M52 0l14 -14v52l-14 14z" fill="#a83a37"/></g><g transform="translate(655 265) rotate(18)" stroke="#14233f" stroke-width="5" stroke-linejoin="round"><path d="M0 0h58v58h-58z" fill="#4a90d9"/><path d="M0 0l14 -14h58l-14 14z" fill="#82b8ef"/><path d="M58 0l14 -14v58l-14 14z" fill="#2f6aa8"/></g><g transform="translate(560 45) rotate(32)" stroke="#14233f" stroke-width="5" stroke-linejoin="round"><path d="M0 0h40v40h-40z" fill="#c9b08a"/><path d="M0 0l14 -14h40l-14 14z" fill="#e5d3b3"/><path d="M40 0l14 -14v40l-14 14z" fill="#9c855f"/></g><g transform="translate(262 168) rotate(38)" stroke="#14233f" stroke-linecap="round" fill="none"><path d="M-25 -18 L-78 -52" stroke-width="28"/><path d="M-25 -18 L-78 -52" stroke="#ffcc99" stroke-width="17"/><path d="M25 -18 L80 -40" stroke-width="28"/><path d="M25 -18 L80 -40" stroke="#ffcc99" stroke-width="17"/><path d="M-14 42 L-42 100" stroke-width="28"/><path d="M-14 42 L-42 100" stroke="#333a55" stroke-width="17"/><path d="M14 42 L55 92" stroke-width="28"/><path d="M14 42 L55 92" stroke="#333a55" stroke-width="17"/><rect x="-34" y="-34" width="68" height="84" rx="14" fill="#2d6cdf" stroke-width="6"/><circle cy="-72" r="40" fill="#ffcc99" stroke-width="6"/><g stroke-width="5"><circle cx="-14" cy="-80" r="11" fill="#fff"/><circle cx="15" cy="-80" r="11" fill="#fff"/><circle cx="-12" cy="-80" r="3" fill="#14233f"/><circle cx="17" cy="-80" r="3" fill="#14233f"/><path d="M-18 -57 Q0 -34 20 -57 Z" fill="#7a1f1f"/></g></g><g transform="translate(545 185) rotate(12)" stroke="#14233f" stroke-width="6"><ellipse rx="82" ry="76" fill="#3ddc72"/><ellipse cx="-38" cy="-42" rx="18" ry="10" fill="#b9ffd2" stroke="none"/><circle cx="-27" cy="-12" r="23" fill="#fff"/><circle cx="27" cy="-12" r="23" fill="#fff"/><circle cx="-33" cy="-10" r="8" fill="#14233f"/><circle cx="21" cy="-10" r="8" fill="#14233f"/><ellipse cy="35" rx="17" ry="22" fill="#14233f"/></g><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="112" textLength="720" lengthAdjust="spacingAndGlyphs" y="434" fill="#14233f" stroke="#14233f" stroke-width="18" stroke-linejoin="round">DEMOLICIÓN</text><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="112" textLength="720" lengthAdjust="spacingAndGlyphs" y="430" fill="#14233f" stroke="#14233f" stroke-width="18" stroke-linejoin="round">DEMOLICIÓN</text><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="112" textLength="720" lengthAdjust="spacingAndGlyphs" y="426" fill="#14233f" stroke="#14233f" stroke-width="18" stroke-linejoin="round">DEMOLICIÓN</text><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="112" textLength="720" lengthAdjust="spacingAndGlyphs" y="420" fill="#14233f" stroke="#14233f" stroke-width="18" stroke-linejoin="round">DEMOLICIÓN</text><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="112" textLength="720" lengthAdjust="spacingAndGlyphs" y="420" fill="#ffd23f">DEMOLICIÓN</text><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="100" textLength="470" lengthAdjust="spacingAndGlyphs" y="554" fill="#14233f" stroke="#14233f" stroke-width="18" stroke-linejoin="round">MUÑECO</text><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="100" textLength="470" lengthAdjust="spacingAndGlyphs" y="550" fill="#14233f" stroke="#14233f" stroke-width="18" stroke-linejoin="round">MUÑECO</text><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="100" textLength="470" lengthAdjust="spacingAndGlyphs" y="546" fill="#14233f" stroke="#14233f" stroke-width="18" stroke-linejoin="round">MUÑECO</text><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="100" textLength="470" lengthAdjust="spacingAndGlyphs" y="540" fill="#14233f" stroke="#14233f" stroke-width="18" stroke-linejoin="round">MUÑECO</text><text x="400" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="100" textLength="470" lengthAdjust="spacingAndGlyphs" y="540" fill="#ffffff">MUÑECO</text><g transform="translate(690 535) rotate(-10)"><circle r="62" fill="#e02020" stroke="#14233f" stroke-width="9"/><text y="22" text-anchor="middle" font-family="'Arial Black',Impact,system-ui,sans-serif" font-weight="900" font-size="62" fill="#fff">3D</text></g></svg></div>
+  <h1 id="titulo" hidden></h1>
+  <p id="texto">Arrastrá hacia abajo para estirar la gomera, mové a los costados para apuntar y soltá. Con el proyectil en el aire, tocá de nuevo para usar su poder. Reventá todas las gelatinas. Cada nivel se pone más difícil. (Teclado: flechas y ESPACIO.)</p>
+  <button id="jugar">¡Jugar!</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(!window.THREE||!window.CANNON){$('texto').textContent='No se pudo cargar el motor 3D. Revisá tu conexión y recargá la página.';$('jugar').hidden=true}
+else{
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),azar=(a,b)=>a+Math.random()*(b-a);
+const render=new THREE.WebGLRenderer({antialias:true});
+render.setPixelRatio(Math.min(devicePixelRatio,1.5));render.shadowMap.enabled=true;document.body.prepend(render.domElement);
+const escena=new THREE.Scene();escena.background=new THREE.Color('#8fd3ff');escena.fog=new THREE.Fog('#8fd3ff',60,140);
+const cam=new THREE.PerspectiveCamera(55,1,.1,300);
+escena.add(new THREE.HemisphereLight('#ffffff','#5a7a3a',.75));
+const sol=new THREE.DirectionalLight('#fff3d6',.7);sol.position.set(15,30,5);sol.castShadow=true;sol.shadow.mapSize.set(...(matchMedia('(pointer:coarse)').matches?[512,512]:[1024,1024]));
+Object.assign(sol.shadow.camera,{left:-30,right:30,top:40,bottom:-40,far:100});sol.target.position.set(0,0,-20);escena.add(sol,sol.target);
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+const piso=new THREE.Mesh(new THREE.PlaneGeometry(400,400),mat('#6cc04a'));piso.rotation.x=-Math.PI/2;piso.receiveShadow=true;escena.add(piso);
+for(let i=0;i<40;i++){const a=new THREE.Mesh(new THREE.ConeGeometry(azar(1,2.5),azar(3,7),7),mat('#2f8a4a'));a.position.set((i%2?1:-1)*azar(18,50),2,azar(-90,5));escena.add(a)}
+// gomera
+const BASE=V(0,3,0);
+for(const[x,y,w,h]of[[0,.9,.5,1.8],[-.9,2.4,.4,2],[.9,2.4,.4,2],[0,1.6,2.2,.4]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.5),mat('#8a5a2b'));m.position.set(x,y,0);m.castShadow=true;escena.add(m)}
+const banda=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#5a1d0e'}));escena.add(banda);
+const puntos=[];for(let i=0;i<22;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:'#fff'}));escena.add(m);puntos.push(m)}
+const carga=new THREE.Mesh(new THREE.SphereGeometry(.65,16,12),mat('#ff9f1c'));escena.add(carga);
+
+function liberar(o){escena.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose()})}
+const cubito=new THREE.BoxGeometry(.25,.25,.25),tintas={};
+let mundo,cosas=[],chispas=[],cola=[],nivel=1,puntaje=0,record=0,tiros,activo=null,estado='menu',reloj=0,lento=0,sacude=0,gritoT=0,mira={yaw:0,fuerza:.65},arrastre=null,ac;
+try{record=+localStorage.getItem('demolicion3d-record')||0}catch(e){}
+function son(f,d,tipo='square',v=.05){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain();o.type=tipo;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(30,f/3),ac.currentTime+d);a.gain.setValueAtTime(v,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(a).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function grito(t){$('grito').textContent=t;gritoT=1.4}
+
+const AMMO={muneco:['Muñeco','tocá en el aire para que salga disparado'],bomba:['Bomba','tocá para explotar'],triple:['Triple','tocá para dividir en tres'],gigante:['Gigante','tocá para agrandarlo']};
+
+function crear({forma,pos,color,masa,tipo,dormido,geo}){
+ let g,s;
+ if(forma.r){s=new CANNON.Sphere(forma.r);g=new THREE.SphereGeometry(forma.r,16,12)}
+ else{const[w,h,d]=forma.caja;s=new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2));g=new THREE.BoxGeometry(w,h,d)}
+ const m=new THREE.Mesh(geo||g,mat(color));m.castShadow=m.receiveShadow=true;escena.add(m);
+ const b=new CANNON.Body({mass:masa,shape:s});b.position.set(...pos);b.sleepSpeedLimit=.7;b.sleepTimeLimit=.4;mundo.addBody(b);
+ const c={m,b,tipo,y0:pos[1],vivo:true,color,hp:1};m.position.copy(b.position);
+ b.addEventListener('collide',e=>golpe(c,Math.abs(e.contact.getImpactVelocityAlongNormal())));
+ if(dormido)b.sleep();
+ cosas.push(c);return c;
+}
+function ojos(c,r){for(const x of[-.35,.35]){const o=new THREE.Mesh(new THREE.SphereGeometry(r*.22,8,8),new THREE.MeshBasicMaterial({color:'#fff'}));o.position.set(x*r,r*.2,r*.9);const p=new THREE.Mesh(new THREE.SphereGeometry(r*.1,8,8),new THREE.MeshBasicMaterial({color:'#111'}));p.position.z=r*.18;o.add(p);c.m.add(o)}}
+function golpe(c,v){
+ if(estado!=='juego'||!c.vivo||!tiros.disparados)return;
+ if(c.tipo==='gelatina'&&v>3.5)cola.push(['reventar',c]);
+ if(c.tipo==='tnt'&&v>5)cola.push(['tnt',c]);
+ if(c.tipo==='bloque'&&v>9)son(120,.08,'triangle',.04);
+}
+function particulas(p,color,n,f){const tinta=tintas[color]||(tintas[color]=new THREE.MeshBasicMaterial({color}));
+ n=Math.min(Math.ceil(n*.6),90-chispas.length);for(let i=0;i<n;i++){const m=new THREE.Mesh(cubito,tinta);m.position.copy(p);escena.add(m);chispas.push({m,v:V(azar(-f,f),azar(0,f*1.4),azar(-f,f)),t:azar(.5,1.2)})}}
+function quitar(c){if(!c.vivo)return;c.vivo=false;liberar(c.m);mundo.remove(c.b);for(const k of c.lazos||[])mundo.removeConstraint(k)}
+let viento=0,muro=null;
+function reventar(c){if(!c.vivo||c.inv>reloj)return;
+ if(--c.hp>0){c.inv=reloj+.8;c.y0=c.b.position.y;particulas(c.m.position,'#d8dde6',12,5);c.m.material.color.set(c.hp>1?'#1f9e8a':'#3ddc72');if(c.casco&&c.hp===1)c.m.remove(c.casco);son(250,.15,'square',.12);grito(c.jefe?`¡Jefe: ${c.hp}!`:'¡Casco roto!');return}particulas(c.m.position,'#3dff8a',22,7);quitar(c);puntaje+=500;son(600,.25,'sine',.15);grito(['¡PLOP!','¡SPLASH!','¡CHAU!','¡TOMÁ!'][Math.random()*4|0])}
+function explotar(p,radio,fuerza){
+ const centro=V(p.x,p.y,p.z);
+ particulas(centro,'#ff7b1c',30,13);particulas(centro,'#ffd23f',20,9);sacude=.6;lento=.7;son(140,.7,'sawtooth',.2);
+ for(const c of cosas){if(!c.vivo||!c.b.mass)continue;
+  const d=V(c.b.position.x,c.b.position.y,c.b.position.z).sub(centro),l=d.length();
+  if(l>radio)continue;
+  const k=fuerza*(1-l/radio*.6);d.normalize();c.b.wakeUp();
+  c.b.velocity.x+=d.x*k;c.b.velocity.y+=d.y*k+k*.5;c.b.velocity.z+=d.z*k;
+  c.b.angularVelocity.set(azar(-6,6),azar(-6,6),azar(-6,6));
+  if(c.tipo==='gelatina'&&l<radio*.75)cola.push(['reventar',c]);
+  if(c.tipo==='tnt')cola.push(['tnt',c,.15]);
+ }
+}
+
+function armarNivel(){
+ for(const c of cosas){if(c.vivo)liberar(c.m)}
+ for(const p of chispas)escena.remove(p.m);
+ cosas=[];chispas=[];cola=[];activo=null;lento=0;
+ mundo=new CANNON.World();mundo.gravity.set(0,-20,0);mundo.broadphase=new CANNON.NaiveBroadphase();mundo.allowSleep=true;mundo.solver.iterations=8;
+ mundo.defaultContactMaterial.friction=.5;mundo.defaultContactMaterial.restitution=.15;
+ const s=new CANNON.Body({mass:0,shape:new CANNON.Plane()});s.quaternion.setFromEuler(-Math.PI/2,0,0);mundo.addBody(s);
+ const torres=Math.min(3,1+Math.floor(nivel/2)),colores=['#e8a55a','#d9534f','#4a90d9','#b57edc'];
+ for(let t=0;t<torres;t++){
+  const x=(t-(torres-1)/2)*7+(nivel>1?azar(-1,1):0),z=-26-(t%2)*6-(nivel>2?azar(0,3):0)-Math.min(nivel,12)*.4;
+  const pisos=Math.min(5,2+Math.floor((nivel+t)/2));
+  let y=0;
+  for(let p=0;p<pisos;p++){
+   for(const dx of[-1.5,1.5]){const piedra=Math.random()<Math.min(.7,(nivel-2)*.08);crear({forma:{caja:[.7,2,1.4]},pos:[x+dx,y+1,z],color:piedra?'#7d8490':colores[(p+t)%4],masa:piedra?4:1.5,tipo:'bloque',dormido:true})}
+   if(p===0||Math.random()<Math.max(.05,.25-nivel*.02))crear({forma:{caja:[1.2,1.2,1.2]},pos:[x,y+.6,z],color:'#e02020',masa:1,tipo:'tnt',dormido:true});
+   y+=2;
+   crear({forma:{caja:[4.4,.5,2]},pos:[x,y+.25,z],color:'#c9b08a',masa:2,tipo:'bloque',dormido:true});
+   y+=.5;
+   if(p===pisos-1||(p>0&&Math.random()<.3)){
+    // las gelatinas de adentro van sobre la viga, la de arriba corona la torre
+    const g=crear({forma:{r:.7},pos:[x,y+.7,z],color:'#3ddc72',masa:.8,tipo:'gelatina',dormido:true});ojos(g,.7);
+    if(nivel>=3&&Math.random()<Math.min(1,(nivel-2)*.15)){g.hp=nivel>=12?3:2;if(g.hp>2)g.m.material.color.set('#1f9e8a');g.casco=new THREE.Mesh(new THREE.SphereGeometry(.76,16,8,0,Math.PI*2,0,1),mat('#aab2c0'));g.m.add(g.casco)}
+    if(p<pisos-1)break;
+   }
+  }
+ }
+ const jefe=nivel%5===0;
+ if(jefe){const j=crear({forma:{r:1.8},pos:[0,1.8,-20],color:'#ff3d7f',masa:7,tipo:'gelatina',dormido:true});ojos(j,1.8);j.jefe=true;j.hp=Math.min(6,2+nivel/5)}
+ muro=null;
+ if(nivel>=4){const h=Math.min(7,3+nivel*.25);muro=crear({forma:{caja:[3.2,h,.6]},pos:[0,h/2,-14],color:'#5b4b8a',masa:0,tipo:'muro'});muro.b.type=CANNON.Body.KINEMATIC;muro.b.allowSleep=false;muro.vel=.5+Math.min(nivel,20)*.05;muro.fase=azar(0,6)}
+ viento=nivel>=7?(Math.random()<.5?-1:1)*Math.min(7,(nivel-6)*.8):0;
+ tiros={lista:['muneco','bomba','triple','gigante',...(nivel>3?['bomba']:[]),...(jefe?['gigante','bomba']:[]),...(nivel>=10?['triple']:[]),...(nivel>=12?['gigante','bomba']:[])],disparados:0};
+ const novedad={3:'¡Cascos!',4:'¡Muro móvil!',7:'¡Hay viento!',12:'¡Doble casco!'}[nivel];
+ if(jefe)grito('¡JEFE!');else if(novedad)grito(novedad);else grito('Nivel '+nivel);
+ mira={yaw:0,fuerza:.65};
+}
+
+function velocidad(){const v=17+mira.fuerza*20,e=.5;return V(Math.sin(mira.yaw)*Math.cos(e)*v,Math.sin(e)*v,-Math.cos(mira.yaw)*Math.cos(e)*v)}
+function proyectil(tipo,pos,vel,escala=1){
+ const partes=[];
+ if(tipo==='muneco'){
+  const nuevo=(forma,dx,dy,color,masa)=>{const c=crear({forma,pos:[pos.x+dx,pos.y+dy,pos.z],color,masa,tipo:'bala'});partes.push(c);return c};
+  const torso=nuevo({caja:[.9,1.1,.5]},0,0,'#2d6cdf',3),cabeza=nuevo({r:.45},0,1.05,'#ffcc99',1);ojos(cabeza,.45);
+  const unir=(otro,ax,ay)=>{const k=new CANNON.PointToPointConstraint(torso.b,new CANNON.Vec3(ax,ay,0),otro.b,new CANNON.Vec3(torso.b.position.x+ax-otro.b.position.x,torso.b.position.y+ay-otro.b.position.y,0));k.collideConnected=false;mundo.addConstraint(k);(torso.lazos=torso.lazos||[]).push(k)};
+  unir(cabeza,0,.62);
+  for(const l of[-1,1]){unir(nuevo({caja:[.8,.28,.28]},l*.95,.35,'#ffcc99',.5),l*.52,.35);unir(nuevo({caja:[.34,.9,.34]},l*.27,-1.1,'#333a55',.8),l*.27,-.62)}
+ }else{
+  const d={bomba:[.75,'#222222',4],triple:[.6,'#ff4fd8',3],gigante:[.8,'#ff9f1c',6]}[tipo];
+  const c=crear({forma:{r:d[0]*escala},pos:[pos.x,pos.y,pos.z],color:d[1],masa:d[2],tipo:'bala'});ojos(c,d[0]*escala);partes.push(c);
+ }
+ for(const c of partes){c.b.velocity.set(vel.x,vel.y,vel.z);c.b.allowSleep=false}
+ if(tipo==='muneco')partes[0].b.angularVelocity.set(-3,0,0);
+ return partes;
+}
+function disparar(){
+ if(estado!=='juego'||activo||!tiros.lista.length)return;
+ const tipo=tiros.lista.shift();tiros.disparados++;
+ activo={tipo,partes:proyectil(tipo,BASE,velocidad()),t:0,usado:false};
+ son(300,.3,'triangle',.15);
+}
+function poder(){
+ if(!activo||activo.usado||activo.t<.15)return;
+ const c=activo.partes[0];if(!c.vivo)return;
+ activo.usado=true;const p=c.b.position,v=c.b.velocity;son(700,.2,'sine',.12);
+ if(activo.tipo==='bomba'){explotar(p,9,17);for(const x of activo.partes)quitar(x)}
+ if(activo.tipo==='muneco')for(const x of activo.partes){x.b.velocity.z-=18;x.b.velocity.y+=1}
+ if(activo.tipo==='triple')for(const l of[-5,5])activo.partes.push(...proyectil('triple',{x:p.x+Math.sign(l)*1.4,y:p.y,z:p.z},V(v.x+l,v.y,v.z)));
+ if(activo.tipo==='gigante'){c.b.shapes[0].radius=2.2;c.b.shapes[0].updateBoundingSphereRadius();c.b.updateBoundingRadius();c.b.mass=25;c.b.updateMassProperties();c.m.scale.setScalar(2.75);grito('¡GIGANTE!')}
+}
+
+function fin(gano){
+ estado=gano?'gano':'perdio';
+ if(gano){puntaje+=tiros.lista.length*1000}
+ if(puntaje>record){record=puntaje;try{localStorage.setItem('demolicion3d-record',record)}catch(e){}}
+ $('logo').hidden=true;$('titulo').hidden=false;$('titulo').textContent=gano?`¡Nivel ${nivel} demolido!`:'¡Te quedaste sin tiros!';
+ $('texto').textContent=`Puntos: ${puntaje}. Récord: ${record}.`;
+ $('jugar').textContent=gano?'Siguiente nivel':'Reintentar nivel';
+ $('menu').hidden=false;
+}
+let puntajeNivel=0;
+$('jugar').onclick=()=>{
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ if(estado==='gano')nivel++;
+ if(estado==='perdio')puntaje=puntajeNivel;
+ puntajeNivel=puntaje;
+ armarNivel();estado='juego';$('menu').hidden=true;$('jugar').blur();
+};
+
+const lienzo=render.domElement;
+lienzo.onpointerdown=e=>{if(estado!=='juego')return;if(activo){poder();return}arrastre={x:e.clientX,y:e.clientY,tiro:false};lienzo.setPointerCapture(e.pointerId)};
+lienzo.onpointermove=e=>{
+ if(!arrastre)return;
+ const u=Math.min(innerWidth,innerHeight)*.35,dx=e.clientX-arrastre.x,dy=e.clientY-arrastre.y;
+ arrastre.tiro=dy>u*.12;
+ mira.yaw=Math.max(-.6,Math.min(.6,-dx/u*.45));
+ mira.fuerza=Math.max(0,Math.min(1,dy/u));
+};
+lienzo.onpointerup=()=>{if(arrastre&&arrastre.tiro)disparar();arrastre=null};
+lienzo.onpointercancel=()=>arrastre=null;
+addEventListener('keydown',e=>{
+ if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault();
+ if(estado!=='juego')return;
+ if(e.key===' '&&!e.repeat)activo?poder():disparar();
+ if(activo)return;
+ if(e.key==='ArrowLeft')mira.yaw=Math.max(-.6,mira.yaw-.025);
+ if(e.key==='ArrowRight')mira.yaw=Math.min(.6,mira.yaw+.025);
+ if(e.key==='ArrowUp')mira.fuerza=Math.min(1,mira.fuerza+.04);
+ if(e.key==='ArrowDown')mira.fuerza=Math.max(0,mira.fuerza-.04);
+});
+
+function medir(){
+ const a=innerWidth/innerHeight;render.setSize(innerWidth,innerHeight);cam.aspect=a;
+ cam.fov=Math.min(95,Math.max(55,2*Math.atan(Math.tan(.34)/a)*180/Math.PI));cam.updateProjectionMatrix();
+}
+addEventListener('resize',medir);medir();
+
+const puesto={};
+function poner(id,h){if(puesto[id]!==h){puesto[id]=h;$(id).innerHTML=h}}
+function paso(dt){
+ reloj+=dt;
+ const f=lento>0?.35:1;lento-=dt;
+ if(estado==='juego'){
+  if(muro){muro.fase+=muro.vel*dt*f;muro.b.velocity.x=(Math.sin(muro.fase)*7-muro.b.position.x)/Math.max(dt*f,1/60)}
+  if(activo&&viento)for(const c of activo.partes)if(c.vivo&&c.b.position.y>1.2)c.b.velocity.x+=viento*dt*f;
+ }else if(muro)muro.b.velocity.x=0;
+ if(estado!=='menu')mundo.step(1/60,dt*f,3);
+ const pendientes=cola;cola=[];
+ for(const[que,c,espera]of pendientes){
+  if(!c.vivo)continue;
+  if(espera>0){cola.push([que,c,espera-dt]);continue}
+  if(que==='reventar')reventar(c);else{const p=c.b.position.clone();quitar(c);puntaje+=100;explotar(p,7,13)}
+ }
+ for(const c of cosas){
+  if(!c.vivo)continue;
+  c.m.position.copy(c.b.position);c.m.quaternion.copy(c.b.quaternion);
+  if(c.tipo==='gelatina'){
+   if(c.inv>reloj)c.y0=c.b.position.y;
+   else if(tiros.disparados&&c.y0-c.b.position.y>1.2)cola.push(['reventar',c]);
+  }
+ }
+ for(const p of chispas){p.t-=dt*f;p.v.y-=20*dt*f;p.m.position.addScaledVector(p.v,dt*f);if(p.t<=0)escena.remove(p.m)}
+ chispas=chispas.filter(p=>p.t>0);
+ if(estado!=='juego')return;
+ const quedan=cosas.filter(c=>c.vivo&&c.tipo==='gelatina').length;
+ if(activo){
+  activo.t+=dt;
+  const quieto=activo.partes.every(c=>!c.vivo||c.b.velocity.length()<2||c.b.position.z<-75);
+  if(activo.t>6||(activo.t>1.8&&quieto)){
+   for(const c of activo.partes)if(c.vivo){particulas(c.m.position,'#ffffff',4,3);quitar(c)}
+   activo=null;mira={yaw:mira.yaw,fuerza:mira.fuerza};
+  }
+ }
+ if(!quedan){paso.festejo=(paso.festejo||0)+dt;if(paso.festejo>1.5){paso.festejo=0;fin(true)}}
+ else if(!activo&&!tiros.lista.length&&!cola.length){paso.espera=(paso.espera||0)+dt;if(paso.espera>2){paso.espera=0;fin(false)}}
+ else paso.espera=0;
+ poner('izq',`Nivel ${nivel}<br>Gelatinas: ${quedan}`+(viento?`<br>Viento ${viento>0?'→':'←'} ${Math.round(Math.abs(viento))}`:''));
+ poner('der',`${puntaje} pts<br>Tiros: ${tiros.lista.length}`);
+ const sig=activo?activo.tipo:tiros.lista[0];
+ $('aviso').textContent=!sig?'':activo?(activo.usado?'':'¡'+AMMO[sig][1].replace(/^t/,'T')+'!'):`Próximo: ${AMMO[sig][0]} (${AMMO[sig][1]}). Arrastrá hacia abajo y soltá.`;
+}
+
+function dibujar(dt){
+ gritoT-=dt;if(gritoT<=0)$('grito').textContent='';
+ const listo=estado==='juego'&&!activo&&tiros.lista.length;
+ const v=velocidad(),dir=v.clone().normalize();
+ const p=BASE.clone().addScaledVector(dir,-mira.fuerza*2.2);
+ carga.visible=!!listo;carga.position.copy(p);
+ if(listo)carga.material.color.set({muneco:'#2d6cdf',bomba:'#222222',triple:'#ff4fd8',gigante:'#ff9f1c'}[tiros.lista[0]]);
+ banda.geometry.setFromPoints([V(-.9,3.3,0),listo?p:V(0,3.1,0),V(.9,3.3,0)]);
+ puntos.forEach((m,i)=>{const t=(i+1)*.07;m.visible=!!listo&&i<Math.max(6,22-nivel);m.position.set(BASE.x+v.x*t,BASE.y+v.y*t-10*t*t,BASE.z+v.z*t)});
+ let ojo=V(0,8,13),foco=V(0,3,-22);
+ if(activo&&activo.partes[0].vivo){const q=activo.partes[0].m.position;ojo=V(q.x*.5,Math.max(8,q.y+4),Math.max(-12,q.z+14));foco=V(q.x*.7,3,Math.min(-22,q.z-8))}
+ const k=1-Math.pow(.01,dt);
+ cam.userData.p=(cam.userData.p||ojo.clone()).lerp(ojo,k);cam.userData.f=(cam.userData.f||foco.clone()).lerp(foco,k);
+ cam.position.copy(cam.userData.p);
+ if(sacude>0){sacude-=dt;cam.position.x+=azar(-.4,.4)*sacude;cam.position.y+=azar(-.4,.4)*sacude}
+ cam.lookAt(cam.userData.f);
+ render.render(escena,cam);
+}
+armarNivel();
+let antes=performance.now();
+let cuadros=0,suma=0,liviano=false;
+function cuidar(ms){
+ if(liviano||estado!=='juego'||ms>500)return;
+ suma+=ms;if(++cuadros<60)return;
+ if(suma/cuadros>26){liviano=true;sol.castShadow=false;render.setPixelRatio(1);medir()}
+ cuadros=suma=0;
+}
+(function ciclo(n){cuidar((n||antes)-antes);const dt=Math.max(0,Math.min(.05,((n||antes)-antes)/1000));antes=n||antes;paso(dt);dibujar(dt);requestAnimationFrame(ciclo)})();
+window.prueba={paso,disparar,poder,estado:()=>({estado,nivel,puntaje,gelatinas:cosas.filter(c=>c.vivo&&c.tipo==='gelatina').length,tiros:tiros.lista.length,cuerpos:cosas.length}),apuntar:(y,f)=>mira={yaw:y,fuerza:f},nivel:n=>{nivel=n;armarNivel();estado='juego'}};
+}
+</script>
+</body>
+</html>
